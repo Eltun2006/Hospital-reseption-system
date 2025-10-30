@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="mb-3">Dr. {{ doctor.name }} — Today's Schedule</h4>
+<div class="card shadow-sm">
+	<div class="table-responsive">
+		<table class="table table-striped align-middle mb-0">
+			<thead><tr>
+				<th>Time</th>
+				<th>Patient</th>
+				<th>Queue</th>
+				<th>Status</th>
+			</tr></thead>
+			<tbody>
+				{% for a in appointments %}
+				<tr>
+					<td>{{ a.scheduled_at.strftime('%H:%M') }}</td>
+					<td>{{ a.patient.name }}</td>
+					<td>Q{{ a.queue_number }}</td>
+					<td>
+						<span class="badge bg-{{ 'secondary' if a.status=='Waiting' else ('info' if a.status=='In Progress' else ('success' if a.status=='Completed' else 'danger')) }} badge-status">{{ a.status }}</span>
+					</td>
+				</tr>
+				{% else %}
+				<tr><td colspan="4" class="text-center py-4 text-muted">No appointments today.</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</div>
+{% endblock %}

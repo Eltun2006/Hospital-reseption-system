@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2 class="mb-0">Dashboard</h2>
+	<form action="{{ url_for('queue_next') }}" method="post" class="m-0">
+		<button class="btn btn-primary">
+			<span class="me-2">Call Next Patient</span>
+			<i class="bi bi-megaphone"></i>
+		</button>
+	</form>
+</div>
+
+<div class="row g-3">
+	<div class="col-md-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<div class="text-muted">Total Patients</div>
+				<div class="display-6 fw-semibold">{{ total_patients }}</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<div class="text-muted">Today's Appointments</div>
+				<div class="display-6 fw-semibold">{{ todays_appointments }}</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<div class="text-muted">Today's Revenue</div>
+				<div class="display-6 fw-semibold">$ {{ '%.2f'|format(todays_revenue) }}</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="card shadow-sm mt-4">
+	<div class="card-header bg-white">
+		<strong>Current Queue</strong>
+	</div>
+	<div class="card-body">
+		<div id="queue-display" class="row g-3 align-items-center">
+			<div class="col-md-3">
+				<div class="text-muted">Now Serving</div>
+				<div class="display-5 fw-bold" id="queue-current">—</div>
+			</div>
+			<div class="col-md-5" id="queue-details"></div>
+			<div class="col-md-4 text-md-end">
+				<div class="text-muted">Waiting</div>
+				<div class="h3" id="queue-waiting">0</div>
+			</div>
+		</div>
+		<div class="table-responsive mt-4">
+			<table class="table table-striped align-middle">
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Patient</th>
+						<th>Doctor</th>
+						<th>Time</th>
+						<th>Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for a in queue_items %}
+					<tr>
+						<td class="fw-semibold">{{ a.queue_number }}</td>
+						<td>{{ a.patient.name }}</td>
+						<td>{{ a.doctor.name }} ({{ a.doctor.room_number }})</td>
+						<td>{{ a.scheduled_at.strftime('%H:%M') }}</td>
+						<td>
+							<span class="badge bg-{{ 'warning text-dark' if a.status=='Waiting' else ('info' if a.status=='In Progress' else ('success' if a.status=='Completed' else 'secondary')) }}">{{ a.status }}</span>
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+{% endblock %}

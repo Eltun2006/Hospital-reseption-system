@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2 class="mb-0">Appointments</h2>
+	<div>
+		<a href="{{ url_for('appointments_list', today='1' if not today_only else None) }}" class="btn btn-outline-primary">{{ 'Show All' if today_only else "Today's Only" }}</a>
+		<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAdd">New Appointment</button>
+	</div>
+</div>
+
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr>
+				<th>Time</th>
+				<th>Queue #</th>
+				<th>Patient</th>
+				<th>Doctor</th>
+				<th>Status</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for a in appointments %}
+			<tr>
+				<td>{{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') }}</td>
+				<td class="fw-semibold">{{ a.queue_number }}</td>
+				<td>{{ a.patient.name }}</td>
+				<td>{{ a.doctor.name }} ({{ a.doctor.room_number }})</td>
+				<td>
+					<span class="badge bg-{{ 'warning text-dark' if a.status=='Waiting' else ('info' if a.status=='In Progress' else ('success' if a.status=='Completed' else 'secondary')) }}">{{ a.status }}</span>
+				</td>
+				<td>
+					<form action="{{ url_for('appointments_update_status', appointment_id=a.id) }}" method="post" class="d-inline">
+						<input type="hidden" name="status" value="Waiting">
+						<button class="btn btn-sm btn-outline-secondary" {{ 'disabled' if a.status=='Waiting' }}>Waiting</button>
+					</form>
+					<form action="{{ url_for('appointments_update_status', appointment_id=a.id) }}" method="post" class="d-inline">
+						<input type="hidden" name="status" value="In Progress">
+						<button class="btn btn-sm btn-outline-info" {{ 'disabled' if a.status=='In Progress' }}>In Progress</button>
+					</form>
+					<form action="{{ url_for('appointments_update_status', appointment_id=a.id) }}" method="post" class="d-inline">
+						<input type="hidden" name="status" value="Completed">
+						<button class="btn btn-sm btn-outline-success" {{ 'disabled' if a.status=='Completed' }}>Completed</button>
+					</form>
+					<form action="{{ url_for('appointments_update_status', appointment_id=a.id) }}" method="post" class="d-inline">
+						<input type="hidden" name="status" value="Cancelled">
+						<button class="btn btn-sm btn-outline-dark" {{ 'disabled' if a.status=='Cancelled' }}>Cancelled</button>
+					</form>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+
+<div class="modal fade" id="modalAdd" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">New Appointment</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<form action="{{ url_for('appointments_create') }}" method="post" class="needs-validation" novalidate>
+				<div class="modal-body">
+					<div class="mb-3">
+						<label class="form-label">Patient</label>
+						<select name="patient_id" class="form-select" required>
+							<option value="">Select patient</option>
+							{% for p in patients %}
+							<option value="{{ p.id }}">{{ p.name }} ({{ p.phone }})</option>
+							{% endfor %}
+						</select>
+						<div class="invalid-feedback">Select a patient</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Doctor</label>
+						<select name="doctor_id" class="form-select" required>
+							<option value="">Select doctor</option>
+							{% for d in doctors %}
+							<option value="{{ d.id }}">{{ d.name }} - {{ d.specialization }}</option>
+							{% endfor %}
+						</select>
+						<div class="invalid-feedback">Select a doctor</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Date & Time</label>
+						<input type="datetime-local" name="scheduled_at" class="form-control" required>
+						<div class="invalid-feedback">Select a time</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Notes</label>
+						<input name="notes" class="form-control" placeholder="Optional">
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button class="btn btn-primary">Create</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}

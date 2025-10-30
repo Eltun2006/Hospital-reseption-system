@@ -1,0 +1,45 @@
+:root {
+	--brand-blue: #2563eb;
+}
+
+body {
+	background-color: #f6f8fb;
+}
+
+.navbar-brand {
+	letter-spacing: .2px;
+}
+
+.btn-primary,
+.bg-primary {
+	background-color: var(--brand-blue) !important;
+	border-color: var(--brand-blue) !important;
+}
+
+.card-header {
+	background: white;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+a { text-decoration: none; }
+
+a:hover { text-decoration: underline; }
+
+.table thead th {
+	background: #eff6ff;
+}
+
+.badge-status {
+	font-size: .85rem;
+}
+
+.queue-number {
+	font-size: 6rem;
+	font-weight: 800;
+	color: var(--brand-blue);
+	text-shadow: 0 6px 20px rgba(37,99,235,.25);
+}
+
+@media (max-width: 576px) {
+	.queue-number { font-size: 4rem; }
+}

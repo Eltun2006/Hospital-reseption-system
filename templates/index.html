@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+	<div class="col-12 col-md-4">
+		<div class="card shadow-sm">
+			<div class="card-body">
+				<h6 class="text-muted">Total Patients</h6>
+				<p class="display-6 fw-bold mb-0">{{ total_patients }}</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-12 col-md-4">
+		<div class="card shadow-sm">
+			<div class="card-body">
+				<h6 class="text-muted">Today's Appointments</h6>
+				<p class="display-6 fw-bold mb-0">{{ total_appointments_today }}</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-12 col-md-4">
+		<div class="card shadow-sm">
+			<div class="card-body">
+				<h6 class="text-muted">Today's Revenue</h6>
+				<p class="display-6 fw-bold mb-0">${{ '%.2f'|format(revenue_today) }}</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row g-3 mt-1 align-items-stretch">
+	<div class="col-12 col-lg-8">
+		<div class="card shadow-sm h-100">
+			<div class="card-header bg-white"><strong>Quick Actions</strong></div>
+			<div class="card-body">
+				<div class="d-flex flex-wrap gap-2">
+					<a class="btn btn-primary" href="{{ url_for('appointments_new') }}">Create Appointment</a>
+					<a class="btn btn-outline-primary" href="{{ url_for('patients_new') }}">Register Patient</a>
+					<a class="btn btn-outline-primary" href="{{ url_for('billing_new') }}">Record Payment</a>
+					<a class="btn btn-outline-secondary" href="{{ url_for('appointments_today') }}">View Today's Appointments</a>
+					<a class="btn btn-outline-secondary" href="{{ url_for('payments_list') }}">Payments</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-12 col-lg-4">
+		<div class="card shadow-sm h-100 text-center">
+			<div class="card-header bg-white"><strong>Current Queue</strong></div>
+			<div class="card-body">
+				<div id="queue-number" class="queue-number">{{ current_queue_number or '-' }}</div>
+				<a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('queue_display') }}">Open Display</a>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="text-center py-5">
+	<p class="text-muted">Now Serving</p>
+	<div id="queue-number" class="queue-number">{{ current_queue_number or '-' }}</div>
+</div>
+{% endblock %}

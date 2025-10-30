@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="mb-3">{{ 'Edit Patient' if form.name.data else 'Add Patient' }}</h4>
+<div class="card shadow-sm">
+	<div class="card-body">
+		<form method="post" class="needs-validation" novalidate>
+			{{ form.csrf_token }}
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label">Name</label>
+					{{ form.name(class_='form-control', required=True) }}
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Phone</label>
+					{{ form.phone(class_='form-control', required=True) }}
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Date of Birth</label>
+					{{ form.date_of_birth(class_='form-control', required=True) }}
+				</div>
+				<div class="col-md-8">
+					<label class="form-label">Address</label>
+					{{ form.address(class_='form-control') }}
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">ID Number</label>
+					{{ form.id_number(class_='form-control') }}
+				</div>
+			</div>
+			<div class="mt-3 d-flex gap-2">
+				<button class="btn btn-primary" type="submit">Save</button>
+				<a class="btn btn-outline-secondary" href="{{ url_for('patients_list') }}">Cancel</a>
+			</div>
+		</form>
+	</div>
+</div>
+{% endblock %}

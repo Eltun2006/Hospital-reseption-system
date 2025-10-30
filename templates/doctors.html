@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2 class="mb-0">Doctors</h2>
+	<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAdd">Add Doctor</button>
+</div>
+
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Specialization</th>
+				<th>Room</th>
+				<th>Working Hours</th>
+				<th style="width: 200px;">Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for d in doctors %}
+			<tr>
+				<td class="fw-semibold">{{ d.name }}</td>
+				<td>{{ d.specialization }}</td>
+				<td>{{ d.room_number }}</td>
+				<td>{{ d.working_hours }}</td>
+				<td>
+					<a class="btn btn-sm btn-outline-primary" href="{{ url_for('doctor_schedule', doctor_id=d.id) }}">Today's Schedule</a>
+					<button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalEdit{{ d.id }}">Edit</button>
+					<form action="{{ url_for('doctors_delete', doctor_id=d.id) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this doctor?')">
+						<button class="btn btn-sm btn-outline-danger">Delete</button>
+					</form>
+				</td>
+			</tr>
+
+			<div class="modal fade" id="modalEdit{{ d.id }}" tabindex="-1">
+				<div class="modal-dialog">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h5 class="modal-title">Edit Doctor</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+						<form action="{{ url_for('doctors_edit', doctor_id=d.id) }}" method="post" class="needs-validation" novalidate>
+							<div class="modal-body">
+								<div class="mb-3">
+									<label class="form-label">Name</label>
+									<input name="name" class="form-control" required value="{{ d.name }}">
+									<div class="invalid-feedback">Name is required</div>
+								</div>
+								<div class="mb-3">
+									<label class="form-label">Specialization</label>
+									<input name="specialization" class="form-control" value="{{ d.specialization }}">
+								</div>
+								<div class="mb-3">
+									<label class="form-label">Room Number</label>
+									<input name="room_number" class="form-control" value="{{ d.room_number }}">
+								</div>
+								<div class="mb-3">
+									<label class="form-label">Working Hours</label>
+									<input name="working_hours" class="form-control" value="{{ d.working_hours }}" placeholder="e.g., 9:00 - 17:00">
+								</div>
+							</div>
+							<div class="modal-footer">
+								<button class="btn btn-primary">Save</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+
+<div class="modal fade" id="modalAdd" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Add Doctor</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<form action="{{ url_for('doctors_create') }}" method="post" class="needs-validation" novalidate>
+				<div class="modal-body">
+					<div class="mb-3">
+						<label class="form-label">Name</label>
+						<input name="name" class="form-control" required>
+						<div class="invalid-feedback">Name is required</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Specialization</label>
+						<input name="specialization" class="form-control">
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Room Number</label>
+						<input name="room_number" class="form-control">
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Working Hours</label>
+						<input name="working_hours" class="form-control" placeholder="e.g., 9:00 - 17:00">
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button class="btn btn-primary">Add</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}

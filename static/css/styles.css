@@ -1,0 +1,13 @@
+:root{
+	--brand:#2563eb;
+}
+.bg-primary{ background-color: var(--brand) !important; }
+.btn-primary{ background-color: var(--brand); border-color: var(--brand); }
+.btn-outline-primary{ color: var(--brand); border-color: var(--brand); }
+.btn-outline-primary:hover{ background-color: var(--brand); border-color: var(--brand); color:#fff; }
+.text-primary{ color: var(--brand) !important; }
+a{ text-decoration: none; }
+a:hover{ text-decoration: underline; }
+.table thead th{ white-space: nowrap; }
+.card{ border-radius: .75rem; }
+.navbar-brand{ letter-spacing: .3px; }

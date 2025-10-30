@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="mb-3">Record Payment</h4>
+<div class="card shadow-sm">
+	<div class="card-body">
+		<form method="post" class="needs-validation" novalidate>
+			{{ form.csrf_token }}
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label">Patient</label>
+					{{ form.patient_id(class_='form-select', required=True) }}
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Appointment (optional)</label>
+					{{ form.appointment_id(class_='form-select') }}
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Amount</label>
+					{{ form.amount(class_='form-control', step='0.01', required=True) }}
+				</div>
+				<div class="col-md-4">
+					<label class="form-label">Method</label>
+					{{ form.method(class_='form-select') }}
+				</div>
+				<div class="col-md-12">
+					<label class="form-label">Notes</label>
+					{{ form.notes(class_='form-control', rows=2) }}
+				</div>
+			</div>
+			<div class="mt-3 d-flex gap-2">
+				<button class="btn btn-primary" type="submit">Save</button>
+				<a class="btn btn-outline-secondary" href="{{ url_for('payments_list') }}">Cancel</a>
+			</div>
+		</form>
+	</div>
+</div>
+{% endblock %}

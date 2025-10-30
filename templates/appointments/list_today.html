@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h4 class="mb-0">Today's Appointments</h4>
+	<div class="d-flex gap-2">
+		<form method="post" action="{{ url_for('queue_call_next') }}">
+			<button class="btn btn-primary" type="submit">Call Next Patient</button>
+		</form>
+		<a class="btn btn-outline-primary" href="{{ url_for('appointments_new') }}">New Appointment</a>
+	</div>
+</div>
+<div class="card shadow-sm">
+	<div class="table-responsive">
+		<table class="table table-hover align-middle mb-0">
+			<thead><tr>
+				<th>Time</th>
+				<th>Queue</th>
+				<th>Patient</th>
+				<th>Doctor</th>
+				<th>Status</th>
+				<th>Actions</th>
+			</tr></thead>
+			<tbody>
+				{% for a in appointments %}
+				<tr>
+					<td>{{ a.scheduled_at.strftime('%H:%M') }}</td>
+					<td>Q{{ a.queue_number }}</td>
+					<td>{{ a.patient.name }}</td>
+					<td>Dr. {{ a.doctor.name }}</td>
+					<td>
+						<span class="badge bg-{{ 'secondary' if a.status=='Waiting' else ('info' if a.status=='In Progress' else ('success' if a.status=='Completed' else 'danger')) }} badge-status">{{ a.status }}</span>
+					</td>
+					<td>
+						<form method="post" action="{{ url_for('appointment_update_status', appointment_id=a.id) }}" class="d-inline">
+							<select name="status" class="form-select form-select-sm d-inline w-auto">
+								{% for s in ['Waiting','In Progress','Completed','Cancelled'] %}
+								<option value="{{ s }}" {% if s==a.status %}selected{% endif %}>{{ s }}</option>
+								{% endfor %}
+							</select>
+							<button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+						</form>
+						<form method="post" action="{{ url_for('appointments_delete', appointment_id=a.id) }}" class="d-inline" onsubmit="return confirm('Delete this appointment?');">
+							<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+						</form>
+					</td>
+				</tr>
+				{% else %}
+				<tr><td colspan="6" class="text-center py-4 text-muted">No appointments today.</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</div>
+{% endblock %}

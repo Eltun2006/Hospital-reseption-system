@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="mb-3">Daily Revenue — {{ today.strftime('%Y-%m-%d') }}</h4>
+<div class="card shadow-sm">
+	<div class="card-body">
+		<p class="lead mb-0">Total: <strong style="color:#2563eb;">${{ '%.2f'|format(total) }}</strong></p>
+	</div>
+</div>
+{% endblock %}

@@ -23,6 +23,10 @@ def create_app():
 	with app.app_context():
 		db.create_all()
 
+	@app.context_processor
+	def inject_now():
+		return {'today_date': date.today().strftime('%b %d, %Y')}
+
 	register_routes(app)
 	return app
 
@@ -74,23 +78,38 @@ def register_routes(app: Flask) -> None:
 		).scalar() or 0
 
 		queue_display = QueueDisplay.get_singleton()
+		
+		# Next appointment today
+		next_appt = Appointment.query.filter(
+			Appointment.scheduled_at >= datetime.now(),
+			Appointment.scheduled_at <= end,
+			Appointment.status == "Waiting"
+		).order_by(Appointment.scheduled_at.asc()).first()
+		
+		# Mocking some trends for the "portfolio" look
+		# In a real app, these would compare with previous month/day
+		patient_trend = "+12%"
+		revenue_status = "All cleared"
+		
 		return render_template(
 			"index.html",
 			total_patients=total_patients,
 			total_appointments_today=total_appointments_today,
 			revenue_today=revenue_today,
 			current_queue_number=queue_display.current_queue_number,
+			next_appt=next_appt,
+			patient_trend=patient_trend,
+			revenue_status=revenue_status,
 			BLUE=BLUE,
 		)
 
-	# Patients
 	@app.route("/patients")
 	def patients_list():
 		q = request.args.get("q", "").strip()
 		query = Patient.query
 		if q:
 			like = f"%{q}%"
-			query = query.filter(db.or_(Patient.name.ilike(like), Patient.phone.ilike(like)))
+			query = query.filter(db.or_(Patient.name.ilike(like), Patient.phone.ilike(like), Patient.id_number.ilike(like)))
 		patients = query.order_by(Patient.created_at.desc()).all()
 		return render_template("patients/list.html", patients=patients, q=q, BLUE=BLUE)
 
@@ -145,8 +164,13 @@ def register_routes(app: Flask) -> None:
 	# Doctors
 	@app.route("/doctors")
 	def doctors_list():
-		doctors = Doctor.query.order_by(Doctor.name.asc()).all()
-		return render_template("doctors/list.html", doctors=doctors, BLUE=BLUE)
+		q = request.args.get("q", "").strip()
+		query = Doctor.query
+		if q:
+			like = f"%{q}%"
+			query = query.filter(db.or_(Doctor.name.ilike(like), Doctor.specialization.ilike(like)))
+		doctors = query.order_by(Doctor.name.asc()).all()
+		return render_template("doctors/list.html", doctors=doctors, q=q, BLUE=BLUE)
 
 	@app.route("/doctors/new", methods=["GET", "POST"])
 	def doctors_new():
@@ -199,15 +223,23 @@ def register_routes(app: Flask) -> None:
 	# Appointments
 	@app.route("/appointments/today")
 	def appointments_today():
+		q = request.args.get("q", "").strip()
 		today = date.today()
 		start = datetime.combine(today, datetime.min.time())
 		end = datetime.combine(today, datetime.max.time())
-		appts = Appointment.query.filter(
+		
+		query = Appointment.query.filter(
 			Appointment.scheduled_at >= start,
 			Appointment.scheduled_at <= end,
-		).order_by(Appointment.scheduled_at.asc()).all()
+		)
+		
+		if q:
+			like = f"%{q}%"
+			query = query.join(Patient).filter(Patient.name.ilike(like))
+			
+		appts = query.order_by(Appointment.scheduled_at.asc()).all()
 		doctors = Doctor.query.order_by(Doctor.name.asc()).all()
-		return render_template("appointments/list_today.html", appointments=appts, doctors=doctors, BLUE=BLUE)
+		return render_template("appointments/list_today.html", appointments=appts, doctors=doctors, q=q, BLUE=BLUE)
 
 	@app.route("/appointments/new", methods=["GET", "POST"])
 	def appointments_new():
@@ -280,6 +312,28 @@ def register_routes(app: Flask) -> None:
 	def api_queue_current():
 		qd = QueueDisplay.get_singleton()
 		return jsonify({"current_queue_number": qd.current_queue_number, "last_called_at": qd.last_called_at.isoformat() if qd.last_called_at else None})
+
+	# Analytics
+	@app.route("/api/analytics/inflow")
+	def api_analytics_inflow():
+		from datetime import timedelta
+		labels = []
+		data = []
+		for i in range(6, -1, -1):
+			d = date.today() - timedelta(days=i)
+			labels.append(d.strftime('%a'))
+			start = datetime.combine(d, datetime.min.time())
+			end = datetime.combine(d, datetime.max.time())
+			count = Appointment.query.filter(Appointment.scheduled_at >= start, Appointment.scheduled_at <= end).count()
+			data.append(count)
+		return jsonify({"labels": labels, "data": data})
+
+	@app.route("/api/analytics/departments")
+	def api_analytics_departments():
+		results = db.session.query(Doctor.specialization, db.func.count(Appointment.id)).join(Appointment).group_by(Doctor.specialization).all()
+		labels = [r[0] for r in results]
+		data = [r[1] for r in results]
+		return jsonify({"labels": labels, "data": data})
 
 	# Payments
 	@app.route("/billing/payments")

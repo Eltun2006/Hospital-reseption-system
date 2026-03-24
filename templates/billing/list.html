@@ -1,38 +1,67 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Billing & Payments{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-	<h4 class="mb-0">Payments</h4>
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div class="text-muted">History of all financial transactions.</div>
 	<div class="d-flex gap-2">
-		<a class="btn btn-outline-secondary" href="{{ url_for('daily_revenue') }}">Today's Revenue</a>
-		<a class="btn btn-primary" href="{{ url_for('billing_new') }}">Record Payment</a>
+		<a class="btn btn-light d-flex align-items-center gap-2" style="border-radius: var(--radius);"
+			href="{{ url_for('daily_revenue') }}">
+			<i data-lucide="bar-chart-2" size="18"></i> Daily Summary
+		</a>
+		<a class="btn btn-primary-modern d-flex align-items-center gap-2" href="{{ url_for('billing_new') }}">
+			<i data-lucide="plus-circle" size="18"></i> Record New Payment
+		</a>
 	</div>
 </div>
-<div class="card shadow-sm">
-	<div class="table-responsive">
-		<table class="table table-hover align-middle mb-0">
-			<thead><tr>
-				<th>Paid At</th>
+
+<div class="table-responsive">
+	<table class="table-modern">
+		<thead>
+			<tr>
+				<th>Date / Time</th>
 				<th>Patient</th>
-				<th>Appointment</th>
+				<th>Linked Appointment</th>
 				<th>Amount</th>
 				<th>Method</th>
-				<th>Receipt</th>
-			</tr></thead>
-			<tbody>
-				{% for p in payments %}
-				<tr>
-					<td>{{ p.paid_at.strftime('%Y-%m-%d %H:%M') }}</td>
-					<td>{{ p.patient.name }}</td>
-					<td>{% if p.appointment %}{{ p.appointment.scheduled_at.strftime('%Y-%m-%d %H:%M') }} - Q{{ p.appointment.queue_number }}{% else %}-{% endif %}</td>
-					<td>${{ '%.2f'|format(p.amount) }}</td>
-					<td>{{ p.method }}</td>
-					<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('billing_receipt', payment_id=p.id) }}">Print</a></td>
-				</tr>
-				{% else %}
-				<tr><td colspan="6" class="text-center py-4 text-muted">No payments yet.</td></tr>
-				{% endfor %}
-			</tbody>
-		</table>
-	</div>
+				<th class="text-end">Receipt</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for p in payments %}
+			<tr>
+				<td class="text-muted small">{{ p.paid_at.strftime('%Y-%m-%d %H:%M') }}</td>
+				<td class="fw-semibold">{{ p.patient.name }}</td>
+				<td>
+					{% if p.appointment %}
+					<div class="small text-primary">Q{{ p.appointment.queue_number }} - {{
+						p.appointment.scheduled_at.strftime('%H:%M') }}</div>
+					{% else %}
+					<span class="text-muted smallest">Direct Payment</span>
+					{% endif %}
+				</td>
+				<td class="fw-bold text-success">${{ '%.2f'|format(p.amount) }}</td>
+				<td>
+					<span class="badge bg-light text-dark px-2 py-1">
+						<i data-lucide="{{ 'credit-card' if p.method == 'Card' else ('banknote' if p.method == 'Cash' else 'send') }}"
+							size="12" class="me-1"></i>
+						{{ p.method }}
+					</span>
+				</td>
+				<td class="text-end">
+					<a class="btn btn-sm btn-light p-2" href="{{ url_for('billing_receipt', payment_id=p.id) }}"
+						title="Download Receipt">
+						<i data-lucide="printer" size="16"></i>
+					</a>
+				</td>
+			</tr>
+			{% else %}
+			<tr>
+				<td colspan="6" class="text-center py-5 text-muted">No payments recorded yet.</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
 </div>
 {% endblock %}

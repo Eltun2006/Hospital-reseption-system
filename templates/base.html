@@ -1,54 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>{{ title or 'Hospital Reception' }}</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-	<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'Hospital Reception' }} | CareFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/modern.css') }}" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body>
-	<nav class="navbar navbar-expand-lg navbar-dark bg-primary" style="background-color: #2563eb !important;">
-		<div class="container-fluid">
-			<a class="navbar-brand fw-semibold" href="{{ url_for('index') }}">Hospital Reception</a>
-			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
-				<span class="navbar-toggler-icon"></span>
-			</button>
+    <aside class="sidebar" id="sidebar">
+        <a href="{{ url_for('index') }}" class="sidebar-logo">
+            <i data-lucide="activity"></i>
+            <span>CareFlow</span>
+        </a>
 
-			<div class="collapse navbar-collapse" id="navbarsExample">
-				<ul class="navbar-nav me-auto mb-2 mb-lg-0">
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('patients_list') }}">Patients</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('doctors_list') }}">Doctors</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('appointments_today') }}">Appointments</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('payments_list') }}">Billing</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('queue_display') }}">Queue Display</a></li>
-				</ul>
-				<div class="d-flex gap-2">
-					<a class="btn btn-outline-light" href="{{ url_for('billing_new') }}">New Payment</a>
-					<a class="btn btn-light" href="{{ url_for('appointments_new') }}">New Appointment</a>
-				</div>
-			</div>
-		</div>
-	</nav>
+        <nav class="nav flex-column">
+            <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a class="nav-link {{ 'active' if 'patients' in request.endpoint }}" href="{{ url_for('patients_list') }}">
+                <i data-lucide="users"></i> Patients
+            </a>
+            <a class="nav-link {{ 'active' if 'doctors' in request.endpoint or 'doctor' in request.endpoint }}"
+                href="{{ url_for('doctors_list') }}">
+                <i data-lucide="user-cog"></i> Doctors
+            </a>
+            <a class="nav-link {{ 'active' if 'appointments' in request.endpoint }}"
+                href="{{ url_for('appointments_today') }}">
+                <i data-lucide="calendar"></i> Appointments
+            </a>
+            <a class="nav-link {{ 'active' if 'billing' in request.endpoint or 'payments' in request.endpoint }}"
+                href="{{ url_for('payments_list') }}">
+                <i data-lucide="credit-card"></i> Billing
+            </a>
+            <a class="nav-link {{ 'active' if 'queue' in request.endpoint }}" href="{{ url_for('queue_display') }}">
+                <i data-lucide="monitor"></i> Queue Display
+            </a>
+        </nav>
 
-	<main class="container py-4">
-		{% with messages = get_flashed_messages(with_categories=true) %}
-			{% if messages %}
-				<div class="flash-container">
-					{% for category, message in messages %}
-						<div class="alert alert-{{ 'warning' if category=='warning' else ('danger' if category=='error' else category) }} alert-dismissible fade show" role="alert">
-							{{ message }}
-							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-						</div>
-					{% endfor %}
-				</div>
-			{% endif %}
-		{% endwith %}
+        <div class="mt-auto">
+            <div class="sidebar-header small text-uppercase text-muted fw-bold mb-3 ls-1"
+                style="font-size: 0.7rem; margin-top: 2rem;">Quick Actions</div>
+            <a class="btn btn-primary-modern w-100 mb-2 d-flex align-items-center justify-content-center gap-2 py-2"
+                href="{{ url_for('appointments_new') }}">
+                <i data-lucide="plus-circle" size="16"></i> New Appt
+            </a>
+            <a class="btn btn-light w-100 d-flex align-items-center justify-content-center gap-2 py-2"
+                style="border-radius: var(--radius); border: 1px solid #e2e8f0; font-weight: 500;"
+                href="{{ url_for('billing_new') }}">
+                <i data-lucide="dollar-sign" size="16"></i> Record Pay
+            </a>
+        </div>
+    </aside>
 
-		{% block content %}{% endblock %}
-	</main>
+    <main class="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-lg-none">
+                <button class="btn btn-light" id="sidebarToggle">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{% block page_title %}Dashboard{% endblock %}</h2>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">{{ today_date or '' }}</span>
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                    style="width: 40px; height: 40px;">
+                    <i data-lucide="user" size="20"></i>
+                </div>
+            </div>
+        </header>
 
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-	<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container mb-4">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'warning' if category=='warning' else ('danger' if category=='error' else category) }} alert-dismissible fade show border-0 shadow-sm"
+                style="border-radius: var(--radius);" role="alert">
+                <div class="d-flex align-items-center gap-2">
+                    <i
+                        data-lucide="{{ 'alert-circle' if category=='warning' or category=='error' else 'check-circle' }}"></i>
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Sidebar Toggle for Mobile
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+            });
+        }
+    </script>
 </body>
+
 </html>

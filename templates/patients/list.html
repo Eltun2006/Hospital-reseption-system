@@ -1,46 +1,82 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Patient Registry{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-	<h4 class="mb-0">Patients</h4>
-	<a class="btn btn-primary" href="{{ url_for('patients_new') }}">Add Patient</a>
+<div class="card-glass mb-4">
+	<form class="row g-3 align-items-center" method="get">
+		<div class="col-md-8">
+			<div class="input-group">
+				<span class="input-group-text border-0 bg-light"
+					style="border-radius: var(--radius) 0 0 var(--radius);">
+					<i data-lucide="search" size="18"></i>
+				</span>
+				<input class="form-control border-0 bg-light py-2"
+					style="border-radius: 0 var(--radius) var(--radius) 0;" type="text" name="q"
+					placeholder="Search by name, phone or ID..." value="{{ q }}" />
+			</div>
+		</div>
+		<div class="col-md-2">
+			<button class="btn btn-primary-modern w-100" type="submit">Search</button>
+		</div>
+		<div class="col-md-2">
+			<a class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2"
+				style="border-radius: var(--radius);" href="{{ url_for('patients_new') }}">
+				<i data-lucide="user-plus" size="18"></i> Add New
+			</a>
+		</div>
+	</form>
 </div>
-<form class="row g-2 mb-3" method="get">
-	<div class="col-auto flex-grow-1">
-		<input class="form-control" type="text" name="q" placeholder="Search by name or phone" value="{{ q }}" />
-	</div>
-	<div class="col-auto">
-		<button class="btn btn-outline-primary" type="submit">Search</button>
-	</div>
-</form>
-<div class="card shadow-sm">
-	<div class="table-responsive">
-		<table class="table table-hover align-middle mb-0">
-			<thead><tr>
+
+<div class="table-responsive">
+	<table class="table-modern">
+		<thead>
+			<tr>
 				<th>Name</th>
-				<th>Phone</th>
-				<th>DOB</th>
+				<th>Contact Info</th>
+				<th>Birth Date</th>
 				<th>ID Number</th>
-				<th>Actions</th>
-			</tr></thead>
-			<tbody>
-				{% for p in patients %}
-				<tr>
-					<td>{{ p.name }}</td>
-					<td>{{ p.phone }}</td>
-					<td>{{ p.date_of_birth.strftime('%Y-%m-%d') }}</td>
-					<td>{{ p.id_number or '-' }}</td>
-					<td>
-						<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('patients_edit', patient_id=p.id) }}">Edit</a>
-						<form method="post" action="{{ url_for('patients_delete', patient_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this patient?');">
-							<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+				<th class="text-end">Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for p in patients %}
+			<tr>
+				<td class="fw-semibold">{{ p.name }}</td>
+				<td>
+					<div class="d-flex align-items-center gap-2">
+						<i data-lucide="phone" size="14" class="text-muted"></i>
+						{{ p.phone }}
+					</div>
+				</td>
+				<td>{{ p.date_of_birth.strftime('%b %d, %Y') }}</td>
+				<td><span class="badge bg-light text-dark px-2 py-1">{{ p.id_number or '-' }}</span></td>
+				<td class="text-end">
+					<div class="d-flex justify-content-end gap-2">
+						<a class="btn btn-sm btn-light p-2" href="{{ url_for('patients_edit', patient_id=p.id) }}"
+							title="Edit">
+							<i data-lucide="edit-3" size="16"></i>
+						</a>
+						<form method="post" action="{{ url_for('patients_delete', patient_id=p.id) }}" class="d-inline"
+							onsubmit="return confirm('Delete this patient?');">
+							<button class="btn btn-sm btn-light text-danger p-2" type="submit" title="Delete">
+								<i data-lucide="trash-2" size="16"></i>
+							</button>
 						</form>
-					</td>
-				</tr>
-				{% else %}
-				<tr><td colspan="5" class="text-center py-4 text-muted">No patients found.</td></tr>
-				{% endfor %}
-			</tbody>
-		</table>
-	</div>
+					</div>
+				</td>
+			</tr>
+			{% else %}
+			<tr>
+				<td colspan="5" class="text-center py-5">
+					<div class="text-muted">
+						<i data-lucide="users" size="48" class="mb-3 opacity-25"></i>
+						<p>No patients found matching your search.</p>
+					</div>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
 </div>
 {% endblock %}

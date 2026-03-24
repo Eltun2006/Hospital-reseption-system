@@ -1,7 +1,77 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Queue Status{% endblock %}
+
 {% block content %}
-<div class="text-center py-5">
-	<p class="text-muted">Now Serving</p>
-	<div id="queue-number" class="queue-number">{{ current_queue_number or '-' }}</div>
+<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 200px);">
+	<div class="col-md-8 text-center">
+		<div class="card-glass p-5 py-lg-5 shadow-lg border-primary border-opacity-10" style="border-width: 2px;">
+			<div class="mb-4">
+				<span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 text-uppercase fw-bold ls-1"
+					style="border-radius: 30px; letter-spacing: 2px;">
+					Now Serving
+				</span>
+			</div>
+
+			<div id="queue-number" class="display-1 fw-black text-primary my-4"
+				style="font-size: 12rem; line-height: 1;">
+				{{ current_queue_number or '-' }}
+			</div>
+
+			<div class="mt-4">
+				<p class="h4 text-muted fw-medium">Please proceed to the examination room</p>
+			</div>
+
+			<div class="mt-5 pt-4 border-top">
+				<div class="d-flex justify-content-center gap-4 text-muted">
+					<div class="d-flex align-items-center gap-2">
+						<i data-lucide="clock" size="20"></i>
+						<span>Last Updated: <span id="last-updated">Just now</span></span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
+
+<script>
+	// Extend the existing poller with a "flash" effect on change
+	const queueEl = document.getElementById('queue-number');
+	const lastUpdatedEl = document.getElementById('last-updated');
+	let lastVal = '{{ current_queue_number or "-" }}';
+
+	setInterval(async () => {
+		try {
+			const res = await fetch('/api/queue/current');
+			if (!res.ok) return;
+			const data = await res.json();
+			const newVal = data.current_queue_number ?? '-';
+
+			if (newVal !== lastVal) {
+				queueEl.textContent = newVal;
+				queueEl.style.transform = 'scale(1.1)';
+				queueEl.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+				setTimeout(() => queueEl.style.transform = 'scale(1)', 300);
+
+				// Play a subtle sound or notification if needed
+				lastVal = newVal;
+				lastUpdatedEl.textContent = new Date().toLocaleTimeString();
+			}
+		} catch (e) { }
+	}, 3000);
+</script>
+
+<style>
+	.fw-black {
+		font-weight: 900;
+	}
+
+	.ls-1 {
+		letter-spacing: 1px;
+	}
+
+	#queue-number {
+		text-shadow: 0 10px 30px rgba(37, 99, 235, 0.2);
+	}
+</style>
 {% endblock %}

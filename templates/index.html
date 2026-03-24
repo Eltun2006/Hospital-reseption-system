@@ -1,55 +1,178 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Overview Dashboard{% endblock %}
+
 {% block content %}
-<div class="row g-3">
-	<div class="col-12 col-md-4">
-		<div class="card shadow-sm">
-			<div class="card-body">
-				<h6 class="text-muted">Total Patients</h6>
-				<p class="display-6 fw-bold mb-0">{{ total_patients }}</p>
+<div class="row g-4 mb-4">
+	<!-- Total Patients -->
+	<div class="col-md-3">
+		<div class="card-glass stat-card h-100">
+			<div>
+				<div class="stat-label">Total Patients</div>
+				<div class="stat-value">{{ total_patients }}</div>
+				<div class="text-success small">
+					<i data-lucide="trending-up" size="14"></i> {{ patient_trend }} this month
+				</div>
+			</div>
+			<div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+				<i data-lucide="users"></i>
 			</div>
 		</div>
 	</div>
-	<div class="col-12 col-md-4">
-		<div class="card shadow-sm">
-			<div class="card-body">
-				<h6 class="text-muted">Today's Appointments</h6>
-				<p class="display-6 fw-bold mb-0">{{ total_appointments_today }}</p>
+
+	<!-- Today's Appointments -->
+	<div class="col-md-3">
+		<div class="card-glass stat-card h-100">
+			<div>
+				<div class="stat-label">Today's Appointments</div>
+				<div class="stat-value">{{ total_appointments_today }}</div>
+				<div class="text-primary small">
+					{% if next_appt %}
+					<i data-lucide="clock" size="14"></i> Next at {{ next_appt.scheduled_at.strftime('%H:%M') }}
+					{% else %}
+					<i data-lucide="check-circle" size="14"></i> Finished for today
+					{% endif %}
+				</div>
+			</div>
+			<div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+				<i data-lucide="calendar"></i>
 			</div>
 		</div>
 	</div>
-	<div class="col-12 col-md-4">
-		<div class="card shadow-sm">
-			<div class="card-body">
-				<h6 class="text-muted">Today's Revenue</h6>
-				<p class="display-6 fw-bold mb-0">${{ '%.2f'|format(revenue_today) }}</p>
+
+	<!-- Revenue Today -->
+	<div class="col-md-3">
+		<div class="card-glass stat-card h-100">
+			<div>
+				<div class="stat-label">Revenue Today</div>
+				<div class="stat-value">${{ '%.2f'|format(revenue_today) }}</div>
+				<div class="text-muted small">
+					<i data-lucide="info" size="14"></i> {{ revenue_status }}
+				</div>
+			</div>
+			<div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+				<i data-lucide="dollar-sign"></i>
+			</div>
+		</div>
+	</div>
+
+	<!-- Queue Status -->
+	<div class="col-md-3">
+		<div class="card-glass stat-card h-100">
+			<div>
+				<div class="stat-label">Current Queue</div>
+				<div id="stat-queue-number" class="stat-value">#{{ current_queue_number or '-' }}</div>
+				<div class="text-muted small">
+					<i data-lucide="user-check" size="14"></i> Active now
+				</div>
+			</div>
+			<div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+				<i data-lucide="user-plus"></i>
 			</div>
 		</div>
 	</div>
 </div>
 
-<div class="row g-3 mt-1 align-items-stretch">
-	<div class="col-12 col-lg-8">
-		<div class="card shadow-sm h-100">
-			<div class="card-header bg-white"><strong>Quick Actions</strong></div>
-			<div class="card-body">
-				<div class="d-flex flex-wrap gap-2">
-					<a class="btn btn-primary" href="{{ url_for('appointments_new') }}">Create Appointment</a>
-					<a class="btn btn-outline-primary" href="{{ url_for('patients_new') }}">Register Patient</a>
-					<a class="btn btn-outline-primary" href="{{ url_for('billing_new') }}">Record Payment</a>
-					<a class="btn btn-outline-secondary" href="{{ url_for('appointments_today') }}">View Today's Appointments</a>
-					<a class="btn btn-outline-secondary" href="{{ url_for('payments_list') }}">Payments</a>
-				</div>
+<div class="row g-4">
+	<div class="col-lg-8">
+		<div class="card-glass shadow-sm">
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<h5 class="fw-bold mb-0">Patient Inflow</h5>
+				<div class="small text-muted">Last 7 Days</div>
+			</div>
+			<div style="height: 350px; position: relative;">
+				<canvas id="revenueChart"></canvas>
 			</div>
 		</div>
 	</div>
-	<div class="col-12 col-lg-4">
-		<div class="card shadow-sm h-100 text-center">
-			<div class="card-header bg-white"><strong>Current Queue</strong></div>
-			<div class="card-body">
-				<div id="queue-number" class="queue-number">{{ current_queue_number or '-' }}</div>
-				<a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('queue_display') }}">Open Display</a>
+	<div class="col-lg-4">
+		<div class="card-glass shadow-sm">
+			<h5 class="fw-bold mb-4">Department Distribution</h5>
+			<div style="height: 350px; position: relative;">
+				<canvas id="deptChart"></canvas>
 			</div>
 		</div>
 	</div>
 </div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+	document.addEventListener('DOMContentLoaded', async function () {
+		// Fetch Inflow Data
+		try {
+			const inflowRes = await fetch('/api/analytics/inflow');
+			const inflowData = await inflowRes.json();
+
+			const ctx = document.getElementById('revenueChart').getContext('2d');
+			new Chart(ctx, {
+				type: 'line',
+				data: {
+					labels: inflowData.labels,
+					datasets: [{
+						label: 'Appointments',
+						data: inflowData.data,
+						borderColor: '#2563eb',
+						backgroundColor: 'rgba(37, 99, 235, 0.1)',
+						fill: true,
+						tension: 0.4,
+						pointRadius: 4,
+						pointBackgroundColor: '#fff',
+						pointBorderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: { legend: { display: false } },
+					scales: {
+						y: {
+							beginAtZero: true,
+							grid: { color: '#f1f5f9' },
+							ticks: { precision: 0, font: { size: 11 } }
+						},
+						x: {
+							grid: { display: false },
+							ticks: { font: { size: 11 } }
+						}
+					}
+				}
+			});
+		} catch (e) { console.error("Error loading inflow chart:", e); }
+
+		// Fetch Department Data
+		try {
+			const deptRes = await fetch('/api/analytics/departments');
+			const deptData = await deptRes.json();
+
+			const deptCtx = document.getElementById('deptChart').getContext('2d');
+			new Chart(deptCtx, {
+				type: 'doughnut',
+				data: {
+					labels: deptData.labels.length ? deptData.labels : ['No Data'],
+					datasets: [{
+						data: deptData.data.length ? deptData.data : [1],
+						backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'],
+						borderWidth: 0
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {
+							position: 'bottom',
+							labels: {
+								usePointStyle: true,
+								padding: 20,
+								font: { size: 12, weight: '500' }
+							}
+						}
+					},
+					cutout: '75%'
+				}
+			});
+		} catch (e) { console.error("Error loading department chart:", e); }
+	});
+</script>
 {% endblock %}

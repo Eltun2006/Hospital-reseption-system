@@ -1,54 +1,88 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Daily Appointments{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-	<h4 class="mb-0">Today's Appointments</h4>
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div class="text-muted">Tracking {{ appointments|length }} appointments for today.</div>
 	<div class="d-flex gap-2">
 		<form method="post" action="{{ url_for('queue_call_next') }}">
-			<button class="btn btn-primary" type="submit">Call Next Patient</button>
+			<button class="btn btn-primary-modern d-flex align-items-center gap-2" type="submit">
+				<i data-lucide="volume-2" size="18"></i> Call Next Patient
+			</button>
 		</form>
-		<a class="btn btn-outline-primary" href="{{ url_for('appointments_new') }}">New Appointment</a>
+		<a class="btn btn-outline-primary d-flex align-items-center gap-2" style="border-radius: var(--radius);"
+			href="{{ url_for('appointments_new') }}">
+			<i data-lucide="plus" size="18"></i> New Appointment
+		</a>
 	</div>
 </div>
-<div class="card shadow-sm">
-	<div class="table-responsive">
-		<table class="table table-hover align-middle mb-0">
-			<thead><tr>
+
+<div class="table-responsive">
+	<table class="table-modern">
+		<thead>
+			<tr>
 				<th>Time</th>
-				<th>Queue</th>
+				<th>Queue #</th>
 				<th>Patient</th>
-				<th>Doctor</th>
+				<th>Assigned Doctor</th>
 				<th>Status</th>
-				<th>Actions</th>
-			</tr></thead>
-			<tbody>
-				{% for a in appointments %}
-				<tr>
-					<td>{{ a.scheduled_at.strftime('%H:%M') }}</td>
-					<td>Q{{ a.queue_number }}</td>
-					<td>{{ a.patient.name }}</td>
-					<td>Dr. {{ a.doctor.name }}</td>
-					<td>
-						<span class="badge bg-{{ 'secondary' if a.status=='Waiting' else ('info' if a.status=='In Progress' else ('success' if a.status=='Completed' else 'danger')) }} badge-status">{{ a.status }}</span>
-					</td>
-					<td>
-						<form method="post" action="{{ url_for('appointment_update_status', appointment_id=a.id) }}" class="d-inline">
-							<select name="status" class="form-select form-select-sm d-inline w-auto">
+				<th class="text-end">Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for a in appointments %}
+			<tr>
+				<td class="fw-bold text-primary">{{ a.scheduled_at.strftime('%H:%M') }}</td>
+				<td><span class="badge bg-light text-dark border px-2 py-1">Q{{ a.queue_number }}</span></td>
+				<td>{{ a.patient.name }}</td>
+				<td>
+					<div class="small fw-medium">Dr. {{ a.doctor.name }}</div>
+					<div class="text-muted smallest">{{ a.doctor.specialization }}</div>
+				</td>
+				<td>
+					{% set status_class = 'bg-secondary' if a.status=='Waiting' else ('bg-info' if a.status=='In
+					Progress' else ('bg-success' if a.status=='Completed' else 'bg-danger')) %}
+					<span
+						class="badge {{ status_class }} bg-opacity-10 text-{{ status_class.split('-')[1] }} border border-{{ status_class.split('-')[1] }} border-opacity-25 px-3 py-2"
+						style="border-radius: 20px;">
+						{{ a.status }}
+					</span>
+				</td>
+				<td class="text-end">
+					<div class="d-flex justify-content-end gap-2 align-items-center">
+						<form method="post" action="{{ url_for('appointment_update_status', appointment_id=a.id) }}"
+							class="d-inline-flex gap-1">
+							<select name="status" class="form-select form-select-sm border-0 bg-light"
+								style="width: 120px; border-radius: 8px;">
 								{% for s in ['Waiting','In Progress','Completed','Cancelled'] %}
 								<option value="{{ s }}" {% if s==a.status %}selected{% endif %}>{{ s }}</option>
 								{% endfor %}
 							</select>
-							<button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+							<button class="btn btn-sm btn-light p-2" type="submit" title="Update Status">
+								<i data-lucide="check" size="16"></i>
+							</button>
 						</form>
-						<form method="post" action="{{ url_for('appointments_delete', appointment_id=a.id) }}" class="d-inline" onsubmit="return confirm('Delete this appointment?');">
-							<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+						<form method="post" action="{{ url_for('appointments_delete', appointment_id=a.id) }}"
+							class="d-inline" onsubmit="return confirm('Delete this appointment?');">
+							<button class="btn btn-sm btn-light text-danger p-2" type="submit" title="Delete">
+								<i data-lucide="trash-2" size="16"></i>
+							</button>
 						</form>
-					</td>
-				</tr>
-				{% else %}
-				<tr><td colspan="6" class="text-center py-4 text-muted">No appointments today.</td></tr>
-				{% endfor %}
-			</tbody>
-		</table>
-	</div>
+					</div>
+				</td>
+			</tr>
+			{% else %}
+			<tr>
+				<td colspan="6" class="text-center py-5">
+					<div class="text-muted">
+						<i data-lucide="calendar-x" size="48" class="mb-3 opacity-25"></i>
+						<p>No appointments scheduled for today yet.</p>
+					</div>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
 </div>
 {% endblock %}

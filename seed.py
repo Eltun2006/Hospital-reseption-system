@@ -25,20 +25,24 @@ def run():
 		db.session.add_all(doctors)
 		db.session.commit()
 
-		# Appointments (today)
-		today = date.today()
-		times = [time(9, 0), time(9, 30), time(10, 0), time(10, 30), time(11, 0)]
+		# Appointments (Last 7 days)
+		import random
 		appts = []
-		for i, t in enumerate(times):
-			sched = datetime.combine(today, t)
-			qnum = next_queue_number_for_day(today)
-			appts.append(Appointment(
-				patient_id=patients[i % len(patients)].id,
-				doctor_id=doctors[i % len(doctors)].id,
-				scheduled_at=sched,
-				status="Waiting",
-				queue_number=qnum,
-			))
+		for i in range(7, -1, -1):
+			d = date.today() - timedelta(days=i)
+			num_appts = random.randint(3, 10)
+			for j in range(num_appts):
+				h = random.randint(9, 16)
+				m = random.choice([0, 15, 30, 45])
+				sched = datetime.combine(d, time(h, m))
+				qnum = next_queue_number_for_day(d)
+				appts.append(Appointment(
+					patient_id=patients[j % len(patients)].id,
+					doctor_id=doctors[j % len(doctors)].id,
+					scheduled_at=sched,
+					status="Completed" if i > 0 else "Waiting",
+					queue_number=qnum,
+				))
 		db.session.add_all(appts)
 		db.session.commit()
 

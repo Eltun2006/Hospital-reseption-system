@@ -1,26 +1,100 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block page_title %}Payment Receipt{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-	<h4 class="mb-0">Receipt #{{ payment.id }}</h4>
-	<button class="btn btn-outline-primary" onclick="window.print()">Print</button>
-</div>
-<div class="card shadow-sm">
-	<div class="card-body">
-		<div class="row">
-			<div class="col-md-6">
-				<p class="mb-1"><strong>Patient:</strong> {{ payment.patient.name }}</p>
-				<p class="mb-1"><strong>Paid At:</strong> {{ payment.paid_at.strftime('%Y-%m-%d %H:%M') }}</p>
-				<p class="mb-1"><strong>Method:</strong> {{ payment.method }}</p>
+<div class="row justify-content-center">
+	<div class="col-lg-8">
+		<div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+			<a href="{{ url_for('payments_list') }}" class="btn btn-light d-flex align-items-center gap-2"
+				style="border-radius: var(--radius);">
+				<i data-lucide="arrow-left" size="18"></i> Back to Billing
+			</a>
+			<button class="btn btn-primary-modern d-flex align-items-center gap-2" onclick="window.print()">
+				<i data-lucide="printer" size="18"></i> Print Receipt
+			</button>
+		</div>
+
+		<div class="card-glass p-5 shadow-lg border-0" id="receipt-card">
+			<div class="d-flex justify-content-between align-items-start mb-5">
+				<div>
+					<div class="sidebar-logo mb-1" style="font-size: 1.5rem;">
+						<i data-lucide="activity"></i>
+						<span>CareFlow</span>
+					</div>
+					<div class="text-muted small">Medical Center & Reception</div>
+				</div>
+				<div class="text-end">
+					<h5 class="fw-bold mb-0">RECEIPT</h5>
+					<div class="text-muted small">#REV-{{ "%05d"|format(payment.id) }}</div>
+				</div>
 			</div>
-			<div class="col-md-6 text-md-end">
-				<p class="display-6 fw-bold" style="color: #2563eb;">${{ '%.2f'|format(payment.amount) }}</p>
+
+			<div class="row mb-5">
+				<div class="col-6">
+					<div class="text-secondary small text-uppercase fw-bold mb-2">Billed To:</div>
+					<div class="fw-bold">{{ payment.patient.name }}</div>
+					<div class="text-muted small">{{ payment.patient.phone }}</div>
+					<div class="text-muted small">{{ payment.patient.address or '' }}</div>
+				</div>
+				<div class="col-6 text-end">
+					<div class="text-secondary small text-uppercase fw-bold mb-2">Payment Details:</div>
+					<div class="text-muted small">Date: {{ payment.paid_at.strftime('%b %d, %Y') }}</div>
+					<div class="text-muted small">Time: {{ payment.paid_at.strftime('%H:%M') }}</div>
+					<div class="text-muted small">Method: {{ payment.method }}</div>
+				</div>
+			</div>
+
+			<table class="table table-borderless mb-5">
+				<thead class="border-bottom">
+					<tr>
+						<th class="ps-0 text-muted small text-uppercase">Description</th>
+						<th class="text-end pe-0 text-muted small text-uppercase">Amount</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="ps-0 py-3">
+							<div class="fw-bold">Medical Consultation / Visit</div>
+							{% if payment.appointment %}
+							<div class="text-muted small">Ref: Appointment Q{{ payment.appointment.queue_number }} ({{
+								payment.appointment.scheduled_at.strftime('%H:%M') }})</div>
+							{% endif %}
+						</td>
+						<td class="text-end pe-0 py-3 fw-bold">${{ '%.2f'|format(payment.amount) }}</td>
+					</tr>
+				</tbody>
+				<tfoot class="border-top">
+					<tr>
+						<td class="ps-0 pt-4 fw-bold h5">Total Amount</td>
+						<td class="text-end pe-0 pt-4 fw-bold h4 text-primary">${{ '%.2f'|format(payment.amount) }}</td>
+					</tr>
+				</tfoot>
+			</table>
+
+			<div class="mt-5 pt-5 text-center text-muted small">
+				<p class="mb-1">Thank you for choosing CareFlow Medical Center.</p>
+				<p class="mb-0">This is a system-generated receipt and does not require a physical signature.</p>
 			</div>
 		</div>
-		<hr />
-		<p class="mb-0"><strong>Notes:</strong> {{ payment.notes or '-' }}</p>
-		{% if payment.appointment %}
-			<p class="mb-0"><strong>Appointment:</strong> {{ payment.appointment.scheduled_at.strftime('%Y-%m-%d %H:%M') }} — Queue Q{{ payment.appointment.queue_number }}</p>
-		{% endif %}
 	</div>
 </div>
+
+<style media="print">
+	aside.sidebar,
+	header,
+	.d-print-none {
+		display: none !important;
+	}
+
+	.main-content {
+		margin-left: 0 !important;
+		padding: 0 !important;
+	}
+
+	.card-glass {
+		box-shadow: none !important;
+		border: 1px solid #eee !important;
+	}
+</style>
 {% endblock %}
